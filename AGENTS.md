@@ -32,3 +32,4 @@ use the editor.
 ## Project rules
 - Signed-in-only pages live under `src/routes/_authenticated/` (client-only gate redirecting to `/auth`); `/` and `/auth` stay public. Why: one gate for all protected pages.
 - Data pages read/write Supabase from the browser client with RLS; IDs come from DB identity columns. Why: keeps sequencing and access rules in the database.
+- Store privileges in `public.user_roles` with read-own RLS and no authenticated writes; `has_role` uses SECURITY INVOKER. Why: users cannot grant themselves privileges or inspect other users' roles.
