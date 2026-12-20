@@ -39,6 +39,43 @@ export type Database = {
         }
         Relationships: []
       }
+      page_check_runs: {
+        Row: {
+          checked_at: string
+          created_at: string
+          duration_ms: number
+          http_status: number | null
+          id: string
+          page_path: string
+          stage: string
+          success: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at: string
+          created_at?: string
+          duration_ms: number
+          http_status?: number | null
+          id: string
+          page_path?: string
+          stage: string
+          success: boolean
+          updated_at?: string
+        }
+        Update: {
+          checked_at?: string
+          created_at?: string
+          duration_ms?: number
+          http_status?: number | null
+          id?: string
+          page_path?: string
+          stage?: string
+          success?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
