@@ -1,0 +1,41 @@
+name: Ежедневна проверка на Групи
+on:
+  schedule:
+    - cron: '0 6 * * *'
+      timezone: Europe/Sofia
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: groups-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Инсталиране на браузъра
+        run: |
+          python -m pip install -r scripts/requirements-groups-check.txt
+          python -m playwright install --with-deps chromium
+      - name: Отваряне на Групи и запис на резултата
+        env:
+          GROUPS_CHECK_BASE_URL: ${{ vars.GROUPS_CHECK_BASE_URL }}
+          GROUPS_CHECK_EMAIL: ${{ secrets.GROUPS_CHECK_EMAIL }}
+          GROUPS_CHECK_PASSWORD: ${{ secrets.GROUPS_CHECK_PASSWORD }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GROUPS_CHECK_OUTPUT: ${{ runner.temp }}/groups-check-result.json
+        run: python scripts/groups_check.py
+      - name: Запазване на резултат при недостъпна база
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: groups-check-unsaved-result
+          path: ${{ runner.temp }}/groups-check-result.json
+          if-no-files-found: ignore
+          retention-days: 7

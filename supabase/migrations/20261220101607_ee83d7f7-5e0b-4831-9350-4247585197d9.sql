@@ -1,0 +1,1 @@
+ALTER POLICY "Administrators can read check results" ON public.page_check_runs USING (public.has_role((SELECT auth.uid()), 'admin'::public.app_role));
