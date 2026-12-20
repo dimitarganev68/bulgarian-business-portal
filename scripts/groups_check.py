@@ -59,7 +59,10 @@ async def check_in_context(context, base_url, email, password, backend_url, stat
     state['stage'] = 'groups_data'
     response = await groups.value
     state['http_status'] = response.status
-    if response.status != 200 or not valid_groups(await response.json()):
+    if response.status != 200:
+        return
+    data = await response.json()
+    if not valid_groups(data):
         return
     state['stage'] = 'page_ready'
     await expect(page.get_by_role('heading', name='Групи', exact=True)).to_be_visible()
@@ -70,6 +73,9 @@ async def check_in_context(context, base_url, email, password, backend_url, stat
     await expect(table.get_by_role('button', name='ID', exact=True)).to_be_visible()
     await expect(table.get_by_role('button', name='Име', exact=True)).to_be_visible()
     await expect(table.get_by_role('button', name='Коментар', exact=True)).to_be_visible()
+    await expect(table.get_by_role('row')).to_have_count(2 + max(1, len(data)))
+    if not data:
+        await expect(table.get_by_text('Няма добавени групи.', exact=True)).to_be_visible()
     if urlparse(page.url).path != '/grupi' or runtime_errors:
         return
     state.update(success=True, stage='complete')
@@ -109,6 +115,7 @@ def main():
         try:
             asyncio.run(asyncio.wait_for(check_page(base, email, password, backend, state), timeout=90))
         except TimeoutError:
+            state['success'] = False
             state['stage'] = 'timeout'
         except Exception:
             # No exception text, page snapshots, user data or credentials in logs.
