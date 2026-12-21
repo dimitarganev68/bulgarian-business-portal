@@ -16,6 +16,7 @@ def enc(v): return base64.urlsafe_b64encode(json.dumps(v).encode()).decode().rst
 token = enc({'alg':'HS256','typ':'JWT'}) + '.' + enc({'sub': user['id'], 'aud': 'authenticated', 'role': 'authenticated', 'exp': int(time.time()) + 3600}) + '.test'
 
 async def main():
+    Path('/tmp/browser/groups-check').mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
         for case in ('empty_success', 'groups_failure', 'login_failure'):
